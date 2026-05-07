@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MRMAJ | SUPREME ADMIN</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#E8C96E;--gg:linear-gradient(135deg,#C9A84C,#E8C96E);--bg:#050810;--glass:rgba(255,255,255,0.05);--gb:rgba(255,255,255,0.1);--r:12px;}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:white;margin:0;padding:40px 20px;}
+
+.container{max-width:1100px; margin:0 auto; display:grid; grid-template-columns: 1.2fr 0.8fr; gap:30px;}
+.admin-box{background:var(--glass);border:1px solid var(--gb);padding:30px;border-radius:var(--r);backdrop-filter:blur(10px); height: fit-content;}
+h2{font-family:'Cormorant Garamond',serif;color:var(--gold);font-size:28px;margin-bottom:20px;text-align:center;border-bottom:1px solid var(--gb); padding-bottom:10px;}
+
+.form-group{margin-bottom:15px;}
+label{display:block;font-size:11px;text-transform:uppercase;color:rgba(255,255,255,0.6);margin-bottom:5px;letter-spacing:1px;}
+input, select, textarea {
+    width:100%;padding:12px;background:rgba(0,0,0,0.3);border:1px solid var(--gb);
+    border-radius:8px;color:white;outline:none;font-size:14px; box-sizing: border-box;
+}
+
+/* Hot Sale Toggle Switch */
+.switch-wrap{display:flex;align-items:center;gap:12px;cursor:pointer;margin:20px 0;padding:15px;background:rgba(232,201,110,0.05);border-radius:8px;border:1px dashed var(--gb);}
+.switch{position:relative;display:inline-block;width:44px;height:22px;}
+.switch input{opacity:0;width:0;height:0;}
+.slider{position:absolute;cursor:pointer;inset:0;background-color:#333;transition:.4s;border-radius:20px;}
+.slider:before{position:absolute;content:"";height:16px;width:16px;left:3px;bottom:3px;background-color:white;transition:.4s;border-radius:50%;}
+input:checked + .slider{background:var(--gg);}
+input:checked + .slider:before{transform:translateX(22px);}
+
+/* Image Previews */
+.preview-grid {display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 10px; margin-top: 15px;}
+.preview-item {width: 100%; aspect-ratio: 1; border-radius: 8px; object-fit: cover; border: 1px solid var(--gold);}
+
+/* Table Styles */
+.manage-panel {grid-column: span 2;}
+.product-list {width: 100%; border-collapse: collapse; margin-top: 20px;}
+.product-list th {text-align: left; color: var(--gold); font-size: 11px; padding: 12px; border-bottom: 1px solid var(--gb); text-transform: uppercase;}
+.product-list td {padding: 15px 12px; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 14px;}
+.hot-tag {background: var(--gg); color: #000; font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 4px; text-transform: uppercase; margin-left: 8px;}
+
+.btn{width:100%;padding:15px;background:var(--gg);border:none;border-radius:8px;color:black;font-weight:700;cursor:pointer;margin-top:10px; transition:0.3s;}
+.edit-btn {background: #3498db; color: white; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer;}
+.del-btn {background: #e74c3c; color: white; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer;}
+
+#loginOverlay{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;align-items:center;justify-content:center;}
+</style>
+</head>
+<body>
+
+<div id="loginOverlay">
+    <div class="admin-box" style="width:350px;">
+        <h2>Admin Access</h2>
+        <input type="password" id="passInput" placeholder="Password">
+        <button class="btn" onclick="checkPass()">Unlock Panel</button>
+    </div>
+</div>
+
+<div class="container">
+    <div class="admin-box">
+        <h2 id="formTitle">Post New Product</h2>
+        <input type="hidden" id="editId">
+        
+        <div class="form-group">
+            <label>Product Name</label>
+            <input type="text" id="pName">
+        </div>
+
+        <div style="display: flex; gap: 15px;">
+            <div class="form-group" style="flex: 1;">
+                <label>Category</label>
+                <select id="pCat">
+                    <option value="Blenders">Blenders</option>
+                    <option value="Cookware">Cookware</option>
+                    <option value="Fridges">Refrigerators</option>
+                    <option value="Microwaves">Microwaves</option>
+                    <option value="Pot & Pans">Pot & Pans</option>
+                    <option value="Cookers">Cookers</option>
+                    <option value="Kitchen Appliances">Kitchen Appliances</option>
+                    <option value="Juicers">Juicers</option>
+                    <option value="Plates& Cutlery">Plates& Cutlery</option>
+                    <option value="Coolers">Coolers</option>
+                    <option value="Home Appliances">Home Appliances</option>
+                
+                </select>
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Amount (₦)</label>
+                <input type="text" id="pPrice">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>Upload Images (Multiple)</label>
+            <input type="file" id="pImageFiles" accept="image/*" multiple onchange="handleImageUpload(event)">
+            <div class="preview-grid" id="previewGrid"></div>
+        </div>
+
+        <div class="form-group">
+            <label>Description</label>
+            <textarea id="pDesc" rows="3"></textarea>
+        </div>
+
+        <!-- THE HOT SALE TOGGLE -->
+        <label class="switch-wrap">
+            <div class="switch">
+                <input type="checkbox" id="pHot">
+                <span class="slider"></span>
+            </div>
+            <div style="display: flex; flex-direction: column;">
+                <span style="font-size: 13px; font-weight: 700;">Promote as Hot Sale</span>
+                <span style="font-size: 11px; color: var(--td);">Featured on the homepage essentials section.</span>
+            </div>
+        </label>
+
+        <button class="btn" id="submitBtn" onclick="saveProduct()">Post to Store</button>
+        <button class="btn" id="cancelBtn" style="display:none; background:#444; color:white;" onclick="resetForm()">Cancel Edit</button>
+    </div>
+
+    <div class="admin-box">
+        <h2>Security Settings</h2>
+        <div class="form-group">
+            <label>New Admin Password</label>
+            <input type="password" id="newPass">
+        </div>
+        <button class="btn" onclick="updatePass()">Update Password</button>
+    </div>
+<div class="form-group">
+    <label>WhatsApp Number (e.g., 2348000000000)</label>
+    <input type="text" id="waNumber" placeholder="Include Country Code">
+</div>
+<button class="btn" onclick="updateContact()">Update Contact Info</button>
+</div>
+    <div class="admin-box manage-panel">
+        <h2>Manage Store Inventory</h2>
+        <table class="product-list">
+            <thead>
+                <tr>
+                    <th>Gallery</th>
+                    <th>Product Details</th>
+                    <th>Price</th>
+                    <th>Category</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="inventoryTable"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+let currentPass = localStorage.getItem('adminPass') || 'mrmaj123'; 
+let uploadedImagesBase64 = []; 
+
+function checkPass() {
+    if(document.getElementById('passInput').value === currentPass) {
+        document.getElementById('loginOverlay').style.display = 'none';
+        renderInventory();
+    } else { alert('Access Denied'); }
+}
+
+async function handleImageUpload(event) {
+    const files = event.target.files;
+    uploadedImagesBase64 = []; 
+    const grid = document.getElementById('previewGrid');
+    grid.innerHTML = "";
+
+    for (let file of files) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const base64 = e.target.result;
+            uploadedImagesBase64.push(base64);
+            grid.innerHTML += `<img src="${base64}" class="preview-item">`;
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function saveProduct() {
+    const id = document.getElementById('editId').value;
+    const name = document.getElementById('pName').value;
+    
+    if(!name || uploadedImagesBase64.length === 0) {
+        return alert("Missing Name or Images!");
+    }
+
+    const product = {
+        id: id ? parseInt(id) : Date.now(),
+        name: name,
+        cat: document.getElementById('pCat').value,
+        price: document.getElementById('pPrice').value,
+        imgs: uploadedImagesBase64,
+        desc: document.getElementById('pDesc').value,
+        hot: document.getElementById('pHot').checked // Captures the toggle state
+    };
+
+    let store = JSON.parse(localStorage.getItem('mrmaj_inventory')) || [];
+    
+    if(id) {
+        const index = store.findIndex(p => p.id == id);
+        store[index] = product;
+    } else {
+        store.push(product);
+    }
+    
+    localStorage.setItem('mrmaj_inventory', JSON.stringify(store));
+    alert('Inventory Updated Successfully!');
+    resetForm();
+    renderInventory();
+}
+
+// Load existing number on page load
+window.onload = () => {
+    document.getElementById('waNumber').value = localStorage.getItem('mrmaj_whatsapp') || '2348000000000';
+    if(typeof renderInventory === "function") renderInventory();
+};
+
+function updateContact() {
+    const num = document.getElementById('waNumber').value.replace(/\D/g,''); // Remove symbols
+    if(num.length < 10) return alert("Please enter a valid number with country code.");
+    localStorage.setItem('mrmaj_whatsapp', num);
+    alert('WhatsApp Contact Updated!');
+}
+function renderInventory() {
+    const store = JSON.parse(localStorage.getItem('mrmaj_inventory')) || [];
+    const table = document.getElementById('inventoryTable');
+    
+    table.innerHTML = store.map(p => `
+        <tr>
+            <td>
+                <div style="display:flex; gap:4px;">
+                    ${p.imgs.slice(0,2).map(img => `<img src="${img}" style="width:35px; height:35px; border-radius:4px; object-fit:cover;">`).join('')}
+                </div>
+            </td>
+            <td>
+                <strong>${p.name}</strong> 
+                ${p.hot ? '<span class="hot-tag">Hot</span>' : ''}
+            </td>
+            <td>₦${p.price}</td>
+            <td>${p.cat}</td>
+            <td>
+                <button class="edit-btn" onclick="editProduct(${p.id})">Edit</button>
+                <button class="del-btn" onclick="deleteProduct(${p.id})">Del</button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+function editProduct(id) {
+    const store = JSON.parse(localStorage.getItem('mrmaj_inventory')) || [];
+    const p = store.find(item => item.id == id);
+    
+    document.getElementById('editId').value = p.id;
+    document.getElementById('pName').value = p.name;
+    document.getElementById('pCat').value = p.cat;
+    document.getElementById('pPrice').value = p.price;
+    document.getElementById('pDesc').value = p.desc;
+    document.getElementById('pHot').checked = p.hot;
+    
+    uploadedImagesBase64 = p.imgs;
+    const grid = document.getElementById('previewGrid');
+    grid.innerHTML = uploadedImagesBase64.map(img => `<img src="${img}" class="preview-item">`).join('');
+    
+    document.getElementById('formTitle').innerText = "Edit: " + p.name;
+    document.getElementById('submitBtn').innerText = "Update Product";
+    document.getElementById('cancelBtn').style.display = "block";
+    window.scrollTo(0,0);
+}
+
+function resetForm() {
+    document.getElementById('editId').value = "";
+    document.getElementById('pName').value = "";
+    document.getElementById('pPrice').value = "";
+    document.getElementById('pDesc').value = "";
+    document.getElementById('pHot').checked = false;
+    document.getElementById('pImageFiles').value = "";
+    uploadedImagesBase64 = [];
+    document.getElementById('previewGrid').innerHTML = "";
+    document.getElementById('formTitle').innerText = "Post New Product";
+    document.getElementById('submitBtn').innerText = "Post to Store";
+    document.getElementById('cancelBtn').style.display = "none";
+}
+
+function deleteProduct(id) {
+    if(confirm('Delete product?')) {
+        let store = JSON.parse(localStorage.getItem('mrmaj_inventory')) || [];
+        store = store.filter(p => p.id != id);
+        localStorage.setItem('mrmaj_inventory', JSON.stringify(store));
+        renderInventory();
+    }
+}
+
+function updatePass() {
+    const np = document.getElementById('newPass').value;
+    if(np.length < 4) return alert("Password too short.");
+    localStorage.setItem('adminPass', np);
+    currentPass = np;
+    alert('Security Settings Updated!');
+}
+</script>
+</body>
+</html>
